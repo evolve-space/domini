@@ -136,7 +136,7 @@ tres repositorios clonados.
 
 ```bash
 # 1. Clona los tres repositorios en la misma carpeta
-git clone https://github.com/KristinaSabitova/domini.git
+git clone https://github.com/evolve-space/domini.git
 git clone https://github.com/KristinaSabitova/dominus.git
 git clone https://github.com/KristinaSabitova/sentinel.git
 
@@ -274,7 +274,7 @@ MAIL_FROM=
 |-------------|-------------|
 | [KristinaSabitova/dominus](https://github.com/KristinaSabitova/dominus) | Motor de reconocimiento de dominios (CLI) |
 | [KristinaSabitova/sentinel](https://github.com/KristinaSabitova/sentinel) | Motor de análisis de IPs (CLI) |
-| [KristinaSabitova/domini](https://github.com/KristinaSabitova/domini) | Suite web que integra ambos |
+| [evolve-space/domini](https://github.com/evolve-space/domini) | Suite web que integra ambos |
 
 ---
 
