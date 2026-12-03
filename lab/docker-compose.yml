@@ -2,6 +2,7 @@
 # configurado y la propia suite DOMINI, aislados en una red Docker privada.
 #
 #   docker compose up -d --build      →  https://localhost:8443
+#   docker compose logs domini        →  usuario y contraseña generada
 #   Objetivo a escanear en DOMINI:        172.28.0.20
 #
 # Nada del laboratorio se publica en el host: solo el panel de DOMINI, y
@@ -63,9 +64,10 @@ services:
     ports:
       - "127.0.0.1:8443:8443"
     environment:
-      SECRET_KEY: ${SECRET_KEY:-domini-lab-local-only-change-me}
+      # Vacías = se generan aleatorias en el primer arranque (ver domini-entrypoint.sh)
+      SECRET_KEY: ${SECRET_KEY:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-DominiLab-Local-2026!}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DEFAULT_LANG: es
       DOMINI_LAB_TARGETS: 172.28.0.20
     volumes:

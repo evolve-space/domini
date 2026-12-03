@@ -9,5 +9,6 @@ certs
 .claude
 **/__pycache__
 **/*.pyc
-lab
+lab/*
+!lab/domini-entrypoint.sh
 .DS_Store

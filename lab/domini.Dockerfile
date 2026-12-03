@@ -14,4 +14,5 @@ COPY . .
 ENV DOMINUS_DIR=/opt/dominus SENTINEL_DIR=/opt/sentinel \
     DOMINUS_PYTHON=/usr/local/bin/python SENTINEL_PYTHON=/usr/local/bin/python
 EXPOSE 8443
-CMD ["sh", "-c", "python -c 'from pathlib import Path; from app import create_self_signed_cert; create_self_signed_cert(Path(\"certs\"))' && exec gunicorn -w 1 --threads 4 --timeout 600 --certfile certs/domini.crt --keyfile certs/domini.key -b 0.0.0.0:8443 app:app"]
+COPY lab/domini-entrypoint.sh /usr/local/bin/domini-entrypoint.sh
+CMD ["domini-entrypoint.sh"]

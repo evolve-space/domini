@@ -193,9 +193,14 @@ instalar Python, nmap ni clonar DOMINUS/SENTINEL:
 ```bash
 cd domini/lab
 docker compose up -d --build
-# → https://localhost:8443   usuario: admin   contraseña: DominiLab-Local-2026!
-#   (cámbiala con ADMIN_PASSWORD=... antes de levantarlo)
+docker compose logs domini   # muestra el usuario y la contraseña generada
+# → https://localhost:8443
 ```
+
+No hay credenciales fijas: en el primer arranque se generan una contraseña de
+administrador y una `SECRET_KEY` aleatorias, que se guardan en el volumen de
+datos y se mantienen entre reinicios. Si prefieres la tuya:
+`ADMIN_PASSWORD='tu-clave-de-16-o-más' docker compose up -d`.
 
 Objetivos para probar:
 
