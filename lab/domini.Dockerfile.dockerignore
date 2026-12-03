@@ -1,0 +1,13 @@
+# Contexto = raíz del repo: no copiar secretos, entornos ni datos locales.
+.env
+*.env
+.venv
+venv
+instance
+certs
+.git
+.claude
+**/__pycache__
+**/*.pyc
+lab
+.DS_Store

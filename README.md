@@ -184,11 +184,47 @@ python app.py
 - Para escanear sin permiso de terceros, usa `scanme.nmap.org`, un objetivo
   autorizado por el proyecto nmap.
 
+### Laboratorio vulnerable con Docker
+
+`lab/` levanta en un solo comando la suite completa y un servidor "legacy"
+mal configurado a propósito, ambos en una red Docker aislada. No hace falta
+instalar Python, nmap ni clonar DOMINUS/SENTINEL:
+
+```bash
+cd domini/lab
+docker compose up -d --build
+# → https://localhost:8443   usuario: admin   contraseña: DominiLab-Local-2026!
+#   (cámbiala con ADMIN_PASSWORD=... antes de levantarlo)
+```
+
+Objetivos para probar:
+
+| Objetivo | Qué es | Qué encuentra DOMINI |
+|----------|--------|----------------------|
+| `172.28.0.20` | Servidor del laboratorio (Telnet, FTP anónimo, Redis y PostgreSQL sin contraseña, Memcached, nginx con listado de directorios) | 5 puertos sensibles abiertos, 3 de severidad alta |
+| `demo.testfire.net` | Banco ficticio de IBM, vulnerable a propósito y publicado para probar escáneres | Sin SPF/DMARC, 6 cabeceras de seguridad ausentes, banner expuesto, correlaciones entre herramientas |
+| `scanme.nmap.org` | Host que el proyecto nmap autoriza para escaneos | Puertos y servicios expuestos |
+
+- Los servicios vulnerables **no se publican en tu máquina**: solo son
+  accesibles dentro de la red `labnet`. El único puerto publicado es el
+  panel de DOMINI, y solo en `127.0.0.1`.
+- DOMINI bloquea por diseño las IPs privadas y de loopback (anti-SSRF). El
+  laboratorio habilita únicamente `172.28.0.20` mediante la variable
+  `DOMINI_LAB_TARGETS` (lista de IPs separadas por comas). Fuera del
+  laboratorio está vacía y el bloqueo se mantiene intacto: no la uses en un
+  despliegue público.
+- La puntuación de SENTINEL mide la **reputación** de una IP (país, listas de
+  abuso, Tor…) y limita la contribución de los puertos a 25 puntos. Por eso
+  una IP privada muy expuesta marca 25/100: la exposición está al máximo,
+  pero no hay señales de reputación que sumar.
+- Para pararlo y borrar los datos: `docker compose down -v`.
+
 ### Vídeo demo
 
-[Vídeo de 2 minutos](https://kristinasabitova.github.io/portfolio/assets/demos/domini-demo.mp4)
-con un escaneo completo de `scanme.nmap.org` en local: dashboard, fases,
-correlación, Risk Score y exportación del informe.
+[Vídeo de 2,5 minutos](https://kristinasabitova.github.io/portfolio/assets/demos/domini-demo.mp4):
+escaneo de `demo.testfire.net` (correlación de señales, cabeceras ausentes,
+inteligencia de IP) y del servidor vulnerable del laboratorio, multi-idioma y
+exportación del informe.
 
 ---
 
@@ -204,6 +240,7 @@ SENTINEL_DIR=             # Ruta absoluta al repositorio sentinel (por defecto ~
 DOMINUS_PYTHON=           # Opcional: intérprete de dominus (por defecto $DOMINUS_DIR/.venv/bin/python)
 SENTINEL_PYTHON=          # Opcional: intérprete de sentinel (por defecto $SENTINEL_DIR/.venv/bin/python)
 FLASK_ENV=                # 'development' desactiva la comprobación de ADMIN_PASSWORD (solo pruebas)
+DOMINI_LAB_TARGETS=       # Solo laboratorio local: IPs privadas que se permite escanear (vacío = ninguna)
 DEFAULT_LANG=es           # Idioma por defecto (es/en/ru)
 
 # Opcional — para recuperación de contraseña por email
