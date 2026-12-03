@@ -226,7 +226,7 @@ Objetivos para probar:
 
 ### Vídeo demo
 
-[Vídeo de 2,5 minutos](https://kristinasabitova.github.io/portfolio/assets/demos/domini-demo.mp4):
+[Vídeo de 3 minutos](https://kristinasabitova.github.io/portfolio/assets/demos/domini-demo.mp4):
 escaneo de `demo.testfire.net` (correlación de señales, cabeceras ausentes,
 inteligencia de IP) y del servidor vulnerable del laboratorio, multi-idioma y
 exportación del informe.
