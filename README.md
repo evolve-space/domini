@@ -127,33 +127,68 @@ Exporta informes completos en HTML standalone con todos los hallazgos, correlaci
 
 ---
 
-## Instalación
+## Instalación (en local)
+
+La versión web pública ya no está desplegada: DOMINI se ejecuta en local desde
+los repositorios. Requisitos: **Python 3.9+**, **nmap** instalado en el sistema
+(`brew install nmap` en macOS, `sudo apt install nmap` en Debian/Ubuntu) y los
+tres repositorios clonados.
 
 ```bash
-# 1. Clona los tres repositorios
+# 1. Clona los tres repositorios en la misma carpeta
 git clone https://github.com/KristinaSabitova/domini.git
 git clone https://github.com/KristinaSabitova/dominus.git
 git clone https://github.com/KristinaSabitova/sentinel.git
 
-# 2. Configura DOMINI
+# 2. DOMINUS y SENTINEL necesitan cada uno su propio entorno virtual:
+#    DOMINI los lanza como subprocesos con <repo>/.venv/bin/python
+for repo in dominus sentinel; do
+  (cd "$repo" && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt)
+done
+
+# 3. Configura DOMINI
 cd domini
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 3. Configura las variables de entorno
+# 4. Variables de entorno
 cp .env.example .env
-# Edita .env con tus valores
+# Edita .env (ver la tabla de abajo). Como mínimo:
+#   SECRET_KEY        → python3 -c "import secrets; print(secrets.token_hex(32))"
+#   ADMIN_PASSWORD    → 16 caracteres o más (si no, la app no arranca)
+#   DOMINUS_DIR / SENTINEL_DIR → rutas absolutas a los repos del paso 1
+#   Borra la línea DATABASE_URL de ejemplo: sin ella se usa instance/domini.db
 
-# 4. Genera certificados SSL (desarrollo)
-mkdir -p certs
-openssl req -x509 -newkey rsa:4096 -keyout certs/domini.key \
-  -out certs/domini.crt -days 365 -nodes -subj "/CN=localhost"
-
-# 5. Arranca
+# 5. Arranca. La app NO lee .env por sí sola: hay que exportarlo al entorno
+set -a; source .env; set +a
 python app.py
-# → https://localhost:8443
+# → https://localhost:8443  (usuario: ADMIN_USERNAME / ADMIN_PASSWORD)
 ```
+
+**Notas importantes**
+
+- **HTTPS obligatorio.** La cookie de sesión es `Secure`, así que por
+  `http://` el login no funciona. `app.py` genera un certificado autofirmado
+  en `certs/` en el primer arranque (no hace falta `openssl`). El navegador
+  avisará de que no es de confianza: acepta la excepción para `localhost`.
+- **`DOMINUS_DIR` y `SENTINEL_DIR`** valen por defecto `~/dominus` y
+  `~/sentinel`. Si los clonaste en otra ruta, defínelas en `.env`. Si los
+  entornos virtuales están en otro sitio, usa `DOMINUS_PYTHON` y
+  `SENTINEL_PYTHON` (ruta al intérprete de Python de cada repo).
+- **Contraseña de administrador.** Fuera de modo desarrollo, la app se niega
+  a arrancar si `ADMIN_PASSWORD` tiene menos de 16 caracteres o es un valor
+  por defecto. Para pruebas rápidas puedes usar `FLASK_ENV=development`.
+- **Sin API keys.** Funciona sin claves externas. AbuseIPDB (`ABUSEIPDB_KEY`) y OTX (`OTX_KEY`) son
+  opcionales y sin ellas esas comprobaciones se omiten.
+- Para escanear sin permiso de terceros, usa `scanme.nmap.org`, un objetivo
+  autorizado por el proyecto nmap.
+
+### Vídeo demo
+
+[Vídeo de 2 minutos](https://kristinasabitova.github.io/portfolio/assets/demos/domini-demo.mp4)
+con un escaneo completo de `scanme.nmap.org` en local: dashboard, fases,
+correlación, Risk Score y exportación del informe.
 
 ---
 
@@ -164,8 +199,11 @@ SECRET_KEY=               # Clave secreta Flask (obligatoria en producción)
 DATABASE_URL=             # URL de BD (por defecto SQLite local)
 ADMIN_USERNAME=           # Usuario administrador inicial
 ADMIN_PASSWORD=           # Contraseña administrador inicial
-DOMINUS_DIR=              # Ruta al repositorio dominus
-SENTINEL_DIR=             # Ruta al repositorio sentinel
+DOMINUS_DIR=              # Ruta absoluta al repositorio dominus (por defecto ~/dominus)
+SENTINEL_DIR=             # Ruta absoluta al repositorio sentinel (por defecto ~/sentinel)
+DOMINUS_PYTHON=           # Opcional: intérprete de dominus (por defecto $DOMINUS_DIR/.venv/bin/python)
+SENTINEL_PYTHON=          # Opcional: intérprete de sentinel (por defecto $SENTINEL_DIR/.venv/bin/python)
+FLASK_ENV=                # 'development' desactiva la comprobación de ADMIN_PASSWORD (solo pruebas)
 DEFAULT_LANG=es           # Idioma por defecto (es/en/ru)
 
 # Opcional — para recuperación de contraseña por email
