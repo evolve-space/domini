@@ -31,6 +31,44 @@ Diseñada para pentesters, analistas de seguridad y estudiantes de cibersegurida
 
 ---
 
+## Cómo abrir la interfaz (inicio rápido)
+
+DOMINI es una aplicación web que se ejecuta **en tu propio ordenador** y se usa
+desde el navegador. No hay versión pública: cada persona la levanta en local.
+Hay dos formas; la primera no necesita instalar nada salvo Docker.
+
+### Opción A · Docker (recomendada, un solo comando)
+
+Requisitos: [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+(o Docker Engine con el plugin `compose`) en marcha.
+
+```bash
+git clone https://github.com/evolve-space/domini.git
+cd domini/lab
+docker compose up -d --build        # la primera vez tarda 2-3 minutos
+docker compose logs domini          # muestra el usuario y la contraseña
+```
+
+1. Abre **<https://localhost:8443>** en el navegador.
+2. El navegador avisará de que el certificado no es de confianza: es un
+   certificado autofirmado generado en tu máquina. Acepta la excepción
+   («Avanzado → Acceder a localhost»).
+3. Entra con el usuario `admin` y la contraseña que aparece en los logs (se
+   genera al primer arranque y se conserva entre reinicios).
+4. Escribe un dominio o una IP en el panel y pulsa **Lanzar**. Para practicar
+   sin pedir permiso a nadie: `demo.testfire.net`, `scanme.nmap.org` o
+   `172.28.0.20` (el servidor vulnerable que viene con el laboratorio).
+
+Para pararlo: `docker compose down` (añade `-v` para borrar también los datos).
+
+### Opción B · Sin Docker (Python + nmap)
+
+Necesitas Python 3.9+, nmap y los tres repositorios clonados. Los pasos
+completos están en [Instalación (en local)](#instalación-en-local); al final la
+interfaz también se abre en **<https://localhost:8443>**.
+
+---
+
 ## Arquitectura de la suite
 
 ```
